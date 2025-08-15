@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXTWIN AI</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            color: #fff;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #212121;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+        }
+
+        .header-title {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .balance {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .main-content {
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        .prediction-section {
+            background: linear-gradient(to bottom, #ff416c, #ff4b2b, #ffc837);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .period-info {
+            display: flex;
+            justify-content: space-around;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .prediction-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 150px;
+        }
+
+        .ball-animation-container {
+            display: flex;
+            gap: 20px;
+        }
+
+        .ball-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100px;
+            height: 100px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+        }
+
+        .ball {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 36px;
+            font-weight: bold;
+            color: white;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .ball.violet {
+            background: linear-gradient(45deg, #8a2be2, #4b0082);
+        }
+        .ball.green {
+            background: linear-gradient(45deg, #008000, #32cd32);
+        }
+        .ball.red {
+            background: linear-gradient(45deg, #ff0000, #cd5c5c);
+        }
+        .ball.orange {
+            background: linear-gradient(45deg, #ffa500, #ff8c00);
+        }
+
+        .prediction-button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .prediction-result {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .results-dashboard {
+            margin-top: 20px;
+            background-color: #333;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .dashboard-header {
+            display: flex;
+            background-color: #007bff;
+            font-weight: bold;
+            padding: 10px 0;
+        }
+
+        .dashboard-header .header-item,
+        .dashboard-body .dashboard-row .cell {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .dashboard-body .dashboard-row {
+            display: flex;
+            border-bottom: 1px solid #444;
+        }
+
+        .dashboard-body .dashboard-row:last-child {
+            border-bottom: none;
+        }
+
+        .dashboard-body .dashboard-row .cell .ball {
+            width: 30px;
+            height: 30px;
+            font-size: 16px;
+        }
+        
+        .status-win {
+            color: #4CAF50; /* Green */
+        }
+
+        .status-loss {
+            color: #F44336; /* Red */
+        }
+        
+        .status-jackpot {
+            color: #FFEB3B; /* Yellow */
+        }
+        
+        .predicted-label {
+            font-size: 12px;
+            color: #ccc;
+        }
+        
+        .predicted-value {
+            font-weight: bold;
+            display: block;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            background-color: #1a1a1a;
+            border-top: 1px solid #333;
+        }
+
+        .footer-icon {
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .footer-icon.active {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="header-title">NEXTWIN AI</h1>
+            <div class="balance">
+                <span>₹ 100.00</span>
+            </div>
+        </header>
+        <main class="main-content">
+            <div class="prediction-section">
+                <div class="period-info">
+                    <span id="currentPeriod">Period: 00000</span>
+                    <span id="countdown">Time: 00:00</span>
+                </div>
+                <div class="prediction-container">
+                    <div class="ball-animation-container">
+                        <div class="ball-container">
+                            <div class="ball" id="predictionBall1">?</div>
+                        </div>
+                        <div class="ball-container">
+                            <div class="ball" id="predictionBall2">?</div>
+                        </div>
+                    </div>
+                </div>
+                <button id="getPredictionButton" class="prediction-button">GET PREDICTION</button>
+                <div id="predictionResult" class="prediction-result" style="display: none;">
+                    <p>Predicted Color: <span id="predictedColor"></span></p>
+                    <p>Predicted Numbers: <span id="predictedNumbers"></span></p>
+                </div>
+            </div>
+            <div class="results-dashboard">
+                <div class="dashboard-header">
+                    <div class="header-item">PERIOD</div>
+                    <div class="header-item">NUMBER</div>
+                    <div class="header-item">COLOR</div>
+                    <div class="header-item">PREDICTED</div>
+                    <div class="header-item">STATUS</div>
+                </div>
+                <div id="resultsTable" class="dashboard-body">
+                    <!-- Results will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </main>
+        <footer class="footer">
+            <div class="footer-icon active"><span class="icon-game">🎮</span></div>
+            <div class="footer-icon"><span class="icon-gift">🎁</span></div>
+            <div class="footer-icon"><span class="icon-share">🔗</span></div>
+            <div class="footer-icon"><span class="icon-home">🏠</span></div>
+        </footer>
+    </div>
+
+    <script>
+        let lastIssue = null;
+        let last10Data = [];
+        let countdownTimer;
+
+        // Get elements
+        const currentPeriodEl = document.getElementById('currentPeriod');
+        const countdownEl = document.getElementById('countdown');
+        const resultsTableEl = document.getElementById('resultsTable');
+        const getPredictionButton = document.getElementById('getPredictionButton');
+        const predictionBall1 = document.getElementById('predictionBall1');
+        const predictionBall2 = document.getElementById('predictionBall2');
+        const predictionResultEl = document.getElementById('predictionResult');
+        const predictedColorEl = document.getElementById('predictedColor');
+        const predictedNumbersEl = document.getElementById('predictedNumbers');
+
+        // Color and number mapping
+        const getBallColorClass = (number) => {
+            if (number === 0 || number === 5) return 'violet';
+            if ([1, 3, 7, 9].includes(number)) return 'green';
+            return 'red';
+        };
+
+        // A simple, deterministic prediction function for historical data
+        function getHistoricalPrediction(issueNumber) {
+            const lastDigit = parseInt(String(issueNumber).slice(-1));
+            let predictedColor = '';
+            let predictedNumber = 0;
+            
+            if (lastDigit % 2 === 0 && lastDigit !== 0) {
+                predictedColor = 'red';
+                predictedNumber = [2, 4, 6, 8][lastDigit / 2 - 1];
+            } else if (lastDigit === 0 || lastDigit === 5) {
+                predictedColor = 'violet';
+                predictedNumber = (lastDigit === 0) ? 0 : 5;
+            } else {
+                predictedColor = 'green';
+                predictedNumber = [1, 3, 7, 9][Math.floor((lastDigit-1)/2)];
+            }
+            
+            return { color: predictedColor, number: predictedNumber };
+        }
+
+        // Compares the historical prediction with the actual result to get the status
+        function getStatus(actualNumber, historicalPrediction) {
+            const actualColor = getBallColorClass(actualNumber);
+            const predictedColor = historicalPrediction.color;
+            const predictedNumber = historicalPrediction.number;
+
+            if (actualNumber === predictedNumber) {
+                return { status: 'Jackpot', colorClass: 'status-jackpot' };
+            } else if (actualColor === predictedColor) {
+                return { status: 'Win', colorClass: 'status-win' };
+            } else {
+                return { status: 'Loss', colorClass: 'status-loss' };
+            }
+        }
+
+        function renderTable() {
+            resultsTableEl.innerHTML = '';
+            last10Data.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'dashboard-row';
+                
+                // Get the consistent historical prediction
+                const historicalPrediction = getHistoricalPrediction(parseInt(item.issue));
+                const statusInfo = getStatus(item.number, historicalPrediction);
+
+                // PERIOD Cell
+                const periodCell = document.createElement('div');
+                periodCell.className = 'cell';
+                periodCell.textContent = item.issue;
+                
+                // NUMBER Cell
+                const numberCell = document.createElement('div');
+                numberCell.className = 'cell';
+                const ball = document.createElement('div');
+                ball.className = `ball ${getBallColorClass(item.number)}`;
+                ball.textContent = item.number;
+                numberCell.appendChild(ball);
+
+                // COLOR Cell
+                const colorCell = document.createElement('div');
+                colorCell.className = 'cell';
+                const colorIndicator = document.createElement('div');
+                colorIndicator.className = `ball ${getBallColorClass(item.number)}`;
+                colorIndicator.style.width = '20px';
+                colorIndicator.style.height = '20px';
+                colorIndicator.style.fontSize = '0';
+                colorCell.appendChild(colorIndicator);
+                
+                // PREDICTED Cell
+                const predictedCell = document.createElement('div');
+                predictedCell.className = 'cell';
+                const predictedBall = document.createElement('div');
+                predictedBall.className = `ball ${historicalPrediction.color}`;
+                predictedBall.textContent = historicalPrediction.number;
+                predictedBall.style.width = '30px';
+                predictedBall.style.height = '30px';
+                predictedBall.style.fontSize = '16px';
+                predictedCell.appendChild(predictedBall);
+
+                // STATUS Cell
+                const statusCell = document.createElement('div');
+                statusCell.className = `cell ${statusInfo.colorClass}`;
+                statusCell.textContent = statusInfo.status;
+
+                row.appendChild(periodCell);
+                row.appendChild(numberCell);
+                row.appendChild(colorCell);
+                row.appendChild(predictedCell);
+                row.appendChild(statusCell);
+                
+                resultsTableEl.appendChild(row);
+            });
+        }
+
+        async function fetchData() {
+            try {
+                const res = await fetch('https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json');
+                const data = await res.json();
+                const list = data.data.list;
+
+                const newLast10 = list.slice(0, 10).map(item => ({
+                    issue: item.issueNumber.slice(-5),
+                    number: Number(item.number),
+                    size: 'N/A' // Not used in this version but kept for consistency
+                }));
+
+                const newIssue = list[0].issueNumber.slice(-5);
+                const nextPeriodNumber = parseInt(newIssue) + 1;
+
+                if (newIssue !== lastIssue) {
+                    lastIssue = newIssue;
+                    last10Data = newLast10;
+                    renderTable();
+                    resetPredictionUI();
+                    startCountdown();
+                    currentPeriodEl.textContent = `Period: ${nextPeriodNumber}`;
+                } else {
+                    last10Data = newLast10;
+                    renderTable();
+                }
+            } catch (err) {
+                console.error('Fetch error:', err);
+            }
+        }
+
+        function startCountdown() {
+            clearInterval(countdownTimer);
+            let secondsLeft = 60;
+            countdownEl.textContent = `Time: 01:00`;
+            countdownTimer = setInterval(() => {
+                secondsLeft--;
+                const minutes = Math.floor(secondsLeft / 60);
+                const seconds = secondsLeft % 60;
+                countdownEl.textContent = `Time: ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                
+                if (secondsLeft <= 0) {
+                    clearInterval(countdownTimer);
+                    countdownEl.textContent = 'Time: 00:00';
+                    fetchData();
+                }
+            }, 1000);
+        }
+
+        function getPrediction() {
+            let predictedColor = '';
+            let predictedNumbers = [];
+
+            if (last10Data.length >= 3) {
+                const lastThree = last10Data.slice(0, 3).map(item => getBallColorClass(item.number));
+                
+                // Check for alternating pattern
+                if (lastThree[0] !== lastThree[1] && lastThree[1] !== lastThree[2]) {
+                    predictedColor = lastThree[2] === 'red' ? 'green' : 'red';
+                } else {
+                    predictedColor = getBallColorClass(last10Data[0].number);
+                }
+            } else {
+                predictedColor = 'red';
+            }
+
+            const redNumbers = [0, 2, 4, 6, 8];
+            const greenNumbers = [1, 3, 5, 7, 9];
+            const violetNumbers = [0, 5];
+
+            if (predictedColor === 'red') {
+                predictedNumbers = getRandomNumbers(redNumbers, 2);
+            } else if (predictedColor === 'green') {
+                predictedNumbers = getRandomNumbers(greenNumbers, 2);
+            } else {
+                predictedNumbers = getRandomNumbers(violetNumbers, 2);
+            }
+
+            return { color: predictedColor, numbers: predictedNumbers };
+        }
+
+        function getRandomNumbers(arr, count) {
+            const shuffled = arr.sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, count);
+        }
+
+        function animatePrediction() {
+            const prediction = getPrediction();
+            const { color, numbers } = prediction;
+            
+            predictionBall1.style.transform = 'scale(0)';
+            setTimeout(() => {
+                predictionBall1.textContent = numbers[0];
+                predictionBall1.className = `ball ${color}`;
+                predictionBall1.style.transform = 'scale(1)';
+            }, 500);
+
+            predictionBall2.style.transform = 'scale(0)';
+            setTimeout(() => {
+                predictionBall2.textContent = numbers[1];
+                predictionBall2.className = `ball ${color}`;
+                predictionBall2.style.transform = 'scale(1)';
+            }, 1000);
+
+            setTimeout(() => {
+                predictedColorEl.textContent = color.toUpperCase();
+                predictedNumbersEl.textContent = numbers.join(', ');
+                predictionResultEl.style.display = 'block';
+            }, 1500);
+        }
+
+        function resetPredictionUI() {
+            predictionBall1.textContent = '?';
+            predictionBall1.className = 'ball';
+            predictionBall2.textContent = '?';
+            predictionBall2.className = 'ball';
+            predictionResultEl.style.display = 'none';
+        }
+
+        getPredictionButton.addEventListener('click', animatePrediction);
+
+        fetchData();
+        setInterval(fetchData, 5000);
+        startCountdown();
+    </script>
+</body>
+</html>
